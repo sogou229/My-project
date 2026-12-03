@@ -95,18 +95,21 @@ public class BallController : MonoBehaviour
 
     void OnGUI()
     {
-        // スコア表示
-        GUIStyle scoreStyle = new GUIStyle();
+        if (Time.timeScale > 0)
+        {
+            // スコア表示
+            GUIStyle scoreStyle = new GUIStyle();
 
-        scoreStyle.fontSize = 30;
-        scoreStyle.alignment = TextAnchor.UpperCenter;
-        scoreStyle.normal.textColor = Color.white;
+            scoreStyle.fontSize = 30;
+            scoreStyle.alignment = TextAnchor.UpperCenter;
+            scoreStyle.normal.textColor = Color.white;
 
-        GUI.Label(
-            new Rect(0, 20, Screen.width, 50),
-            "SCORE : " + score,
-            scoreStyle
-        );
+            GUI.Label(
+                new Rect(0, 20, Screen.width, 50),
+                "SCORE : " + score,
+                scoreStyle
+            );
+        }
 
         if (isGameOver)
         {

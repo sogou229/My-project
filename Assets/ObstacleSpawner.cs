@@ -4,18 +4,25 @@ using System.Collections.Generic;
 public class ObstacleSpawner : MonoBehaviour
 {
     public Transform player;
+    public GameObject obstaclePrefab;
 
-    public float spawnInterval = 1.5f;
-    public float minSpawnInterval = 0.1f;
+    //敵の出現頻度
+    public float spawnInterval = 1.5f;           //敵が出現する間隔
+    public float minSpawnInterval = 0.5f;       //出現間隔の最小値　　　
 
+    //内部処理用の数値
     private float spawnIntervalTimer = 0f;
-    public float spawnDistance = 20f;
-
-    public float obstacleSpeed = 6f;
-    public float laneDistance = 3f;
-
     private float speedUpTimer = 0f;
-    public float maxObstacleSpeed = 30f;
+
+    //敵の出現位置
+    public float spawnDistance = 20f;           //プレイヤーから何メートル先に敵を出すか
+    public float laneDistance = 3f;             //左・中央・右のレーンの間隔
+
+    //敵の移動速度
+    public float obstacleSpeed = 6f;            //敵がプレイヤーに向かって進む速度
+    public float maxObstacleSpeed = 25f;　　　　//敵の最高速度
+   
+    
     private float timer = 0f;
 
     private List<GameObject> obstacles = new List<GameObject>();
@@ -29,10 +36,10 @@ public class ObstacleSpawner : MonoBehaviour
 
         if (ball != null && ball.isGameOver) return;
 
-        // 3秒ごとに障害物の出現間隔を短くする
+        // 1秒ごとに障害物の出現間隔を短くする
         spawnIntervalTimer += Time.deltaTime;
 
-        if (spawnIntervalTimer >= 2f)
+        if (spawnIntervalTimer >= 1f)
         {
             spawnInterval = Mathf.Max(
                 spawnInterval - 0.05f,
@@ -44,10 +51,10 @@ public class ObstacleSpawner : MonoBehaviour
             Debug.Log("現在の出現間隔：" + spawnInterval);
         }
 
-        // 10秒ごとに障害物の速度を上げる
+        //1.5秒ごとに障害物の速度を上げる
         speedUpTimer += Time.deltaTime;
 
-        if (speedUpTimer >= 3f)
+        if (speedUpTimer >= 1.5f)
         {
             obstacleSpeed = Mathf.Min(
                 obstacleSpeed + 1f,
@@ -88,24 +95,29 @@ public class ObstacleSpawner : MonoBehaviour
     }
     void SpawnObstacle()
     {
-        // 左・中央・右からランダムに選択
+        if (obstaclePrefab == null)
+        {
+            Debug.LogError("敵のプレハブが設定されていません！");
+            return;
+        }
+
         int lane = Random.Range(0, 3);
 
         float x = (lane - 1) * laneDistance;
 
-        // キューブを生成
-        GameObject obstacle = GameObject.CreatePrimitive(
-            PrimitiveType.Cube
-        );
-        obstacle.tag = "Obstacle";
-
-        obstacle.transform.position = new Vector3(
+        Vector3 spawnPosition = new Vector3(
             x,
-            0.75f,
+            0f,
             player.position.z + spawnDistance
         );
 
-        obstacle.transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
+        GameObject obstacle = Instantiate(
+            obstaclePrefab,
+            spawnPosition,
+           obstaclePrefab.transform.rotation
+        );
+
+        obstacle.tag = "Obstacle";
 
         obstacles.Add(obstacle);
     }
